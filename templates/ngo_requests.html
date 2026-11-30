@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Requests - FoodShare</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f0f8f1;
+        }
+
+        header {
+            background: #218838;
+            color: white;
+            padding: 20px 7%;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .page-title {
+            color: #218838;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .request-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .request-card h3 {
+            color: #218838;
+            margin-top: 0;
+        }
+
+        .request-card p {
+            line-height: 1.7;
+            color: #444;
+        }
+
+        .status {
+            font-weight: bold;
+            color: #155724;
+        }
+
+        button {
+            background: #218838;
+            color: white;
+            border: none;
+            padding: 13px 20px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #155724;
+        }
+
+        .empty {
+            text-align: center;
+            color: #666;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #218838;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        #message {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🤝 FoodShare - NGO Requests</h2>
+</header>
+
+<div class="container">
+
+    <h1 class="page-title">My Food Requests</h1>
+
+    <p id="message"></p>
+
+    {% if requests %}
+
+        {% for item in requests %}
+
+        <div class="request-card">
+
+            <h3>🍲 {{ item.food_name }}</h3>
+
+            <p>
+                <b>Quantity:</b> {{ item.quantity }}
+            </p>
+
+            <p>
+                <b>Request ID:</b> {{ item.id }}
+            </p>
+
+            <p>
+                <b>Status:</b>
+                <span class="status">
+                    {{ item.request_status }}
+                </span>
+            </p>
+
+            {% if item.request_status == 'Pending' %}
+
+                <p>⏳ Waiting for donor approval.</p>
+
+            {% elif item.request_status == 'Accepted' %}
+
+                <p>✅ Donor accepted your request.</p>
+                <p>Waiting for food handover.</p>
+
+            {% elif item.request_status == 'Rejected' %}
+
+                <p>❌ Your request was rejected by the donor.</p>
+
+            {% elif item.request_status == 'Handed Over' %}
+
+                <p>Food has been handed over by the donor.</p>
+
+                <button onclick="confirmReceived('{{ item.id }}', this)">
+                    Confirm Food Received
+                </button>
+
+            {% elif item.request_status == 'Completed' %}
+
+                <p>✅ Food successfully received!</p>
+
+            {% endif %}
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+            <h3>No Requests Yet</h3>
+            <p>You have not requested any food donations.</p>
+            <p>Visit the NGO dashboard to find available food.</p>
+        </div>
+
+    {% endif %}
+
+    <a href="/ngo_dashboard" class="back">
+        ← Back to NGO Dashboard
+    </a>
+
+</div>
+
+<script>
+
+async function confirmReceived(id, button) {
+
+    button.disabled = true;
+    button.textContent = "Confirming...";
+
+    try {
+
+        const response = await fetch('/confirm_received/' + id, {
+            method: 'POST'
+        });
+
+        const result = await response.json();
+
+        document.getElementById("message").textContent =
+            result.message || result.error;
+
+        if (response.ok) {
+            location.reload();
+        } else {
+            button.disabled = false;
+            button.textContent = "Confirm Food Received";
+        }
+
+    } catch (error) {
+
+        document.getElementById("message").textContent =
+            "Something went wrong. Please try again.";
+
+        button.disabled = false;
+        button.textContent = "Confirm Food Received";
+
+    }
+}
+
+</script>
+
+</body>
+</html>

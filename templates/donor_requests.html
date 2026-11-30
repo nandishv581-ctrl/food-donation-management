@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Donation Requests - FoodShare</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f8f1;
+            margin: 0;
+        }
+
+        header {
+            background: #218838;
+            color: white;
+            padding: 20px 7%;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            margin-bottom: 18px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #218838;
+        }
+
+        button {
+            padding: 11px 20px;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .accept {
+            background: #218838;
+        }
+
+        .reject {
+            background: #dc3545;
+        }
+
+        a {
+            color: #218838;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🥗 FoodShare - Donation Requests</h2>
+</header>
+
+<div class="container">
+
+    <h2>NGO Requests for Your Food</h2>
+
+    <p id="message"></p>
+
+    {% if requests %}
+
+        {% for item in requests %}
+
+        <div class="card">
+
+            <h3>🍲 {{ item.food_name }}</h3>
+
+            <p><b>Quantity:</b> {{ item.quantity }}</p>
+
+            <p><b>Requested By:</b> {{ item.ngo_name }}</p>
+
+            <p><b>Status:</b> {{ item.request_status }}</p>
+
+            {% if item.request_status == 'Pending' %}
+
+            <button class="accept"
+             onclick="updateRequest('{{ item.id }}', 'Accepted')">
+             Accept
+            </button>
+
+            <button class="reject"
+            onclick="updateRequest('{{ item.id }}', 'Rejected')">
+            Reject
+            </button>
+
+            {% endif %}
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>No NGO requests received yet.</p>
+
+    {% endif %}
+
+    <br>
+    <a href="/donor_dashboard">← Back to Dashboard</a>
+
+</div>
+
+<script>
+async function updateRequest(id, action) {
+
+    const response = await fetch('/update_request/' + id, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({action: action})
+    });
+
+    const result = await response.json();
+
+    document.getElementById('message').innerText =
+        result.message || result.error;
+
+    if (response.ok) {
+        location.reload();
+    }
+}
+</script>
+
+</body>
+</html>

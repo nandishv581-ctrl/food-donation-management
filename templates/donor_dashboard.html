@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Donor Dashboard - FoodShare</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        body {
+            margin: 0;
+            background: #f0f8f1;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            background: #218838;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .welcome {
+            text-align: center;
+            color: #155724;
+            margin-bottom: 25px;
+        }
+
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .form-card h2 {
+            color: #218838;
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            margin-top: 16px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            background: #218838;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #155724;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 22px;
+            margin-top: 15px;
+            background: #218838;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background: #155724;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🥗 FoodShare - Donor</h2>
+    <a href="/logout">Logout</a>
+</header>
+
+<div class="container">
+
+    <!-- Welcome Section -->
+    <div class="welcome">
+
+        <h1>Welcome, {{ session['name'] }}!</h1>
+
+        <p>Share your extra food and help someone in need.</p>
+
+        <a href="/donor_requests" class="btn">
+            View NGO Requests
+        </a>
+
+    </div>
+
+    <!-- Food Donation Form -->
+    <div class="form-card">
+
+        <h2>🍲 Add Food Donation</h2>
+
+        <form id="donationForm">
+
+            <label>Food Name</label>
+            <input type="text" name="food_name"
+                   placeholder="Example: Rice, Chapati, Vegetables" required>
+
+            <label>Quantity</label>
+            <input type="text" name="quantity"
+                   placeholder="Example: 5 kg or 20 packets" required>
+
+            <label>Food Type</label>
+            <select name="food_type" required>
+                <option value="">Select Food Type</option>
+                <option value="Cooked Food">Cooked Food</option>
+                <option value="Raw Food">Raw Food</option>
+                <option value="Packaged Food">Packaged Food</option>
+            </select>
+
+            <label>Pickup Location</label>
+            <input type="text" name="location"
+                   placeholder="Enter food pickup location" required>
+
+            <label>Expiry Date</label>
+            <input type="date" name="expiry_date" required>
+
+            <button type="submit">Submit Donation</button>
+
+        </form>
+
+        <p id="message"></p>
+
+    </div>
+
+</div>
+
+<script>
+
+document.getElementById("donationForm").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const formData = new FormData(this);
+
+    const response = await fetch("/donate", {
+        method: "POST",
+        body: formData
+    });
+
+    const result = await response.json();
+
+    document.getElementById("message").innerText =
+        result.message || result.error;
+
+    if (response.ok) {
+        this.reset();
+    }
+
+});
+
+</script>
+
+</body>
+</html>

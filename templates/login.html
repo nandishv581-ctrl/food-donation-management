@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - FoodShare</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body class="auth-page">
+
+    <div class="auth-card">
+
+        <h1>Welcome Back! 👋</h1>
+
+        <p class="subtitle">
+            Login to your FoodShare account.
+        </p>
+
+        <form action="/login" method="POST">
+
+            <label>Email Address</label>
+            <input
+                type="email"
+                name="email"
+                placeholder="Enter your email"
+                required
+            >
+
+            <label>Password</label>
+            <input
+                type="password"
+                name="password"
+                placeholder="Enter your password"
+                required
+            >
+
+            <label>Login As</label>
+
+            <select name="role" required>
+                <option value="">Select your role</option>
+                <option value="Donor">Food Donor</option>
+                <option value="NGO">NGO</option>
+            </select>
+
+            <button type="submit">Login</button>
+
+        </form>
+
+        <p>
+            Don't have an account?
+            <a href="/register">Register</a>
+        </p>
+
+        <p>
+            <a href="/">← Back to Home</a>
+        </p>
+
+    </div>
+
+</body>
+</html>

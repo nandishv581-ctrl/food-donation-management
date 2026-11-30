@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>NGO Dashboard - FoodShare</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <style>
+        body {
+            margin: 0;
+            background: #f0f8f1;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            background: #218838;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .welcome {
+            text-align: center;
+            color: #155724;
+            margin-bottom: 35px;
+        }
+
+        .view-btn {
+            display: inline-block;
+            background: #218838;
+            color: white;
+            padding: 13px 22px;
+            margin-top: 15px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .view-btn:hover {
+            background: #155724;
+        }
+
+        .donation-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .donation-card h3 {
+            color: #218838;
+            margin-top: 0;
+        }
+
+        .donation-card p {
+            line-height: 1.7;
+        }
+
+        button {
+            background: #218838;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #155724;
+        }
+
+        button:disabled {
+            background: #888;
+            cursor: not-allowed;
+        }
+
+        #donations {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        #message {
+            text-align: center;
+            font-weight: bold;
+            margin: 15px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>🤝 FoodShare - NGO</h2>
+    <a href="/logout">Logout</a>
+</header>
+
+<div class="container">
+
+    <!-- Welcome Section -->
+    <div class="welcome">
+
+        <h1>Welcome, {{ session['name'] }}!</h1>
+
+        <p>
+            Find available food donations and help people in need.
+        </p>
+
+        <a href="/ngo_requests" class="view-btn">
+            View My Requests
+        </a>
+
+    </div>
+
+    <!-- Available Donations -->
+    <h2 style="color:#218838;">
+        🍲 Available Food Donations
+    </h2>
+
+    <p id="message"></p>
+
+    <div id="donations">
+        <p class="empty">Loading donations...</p>
+    </div>
+
+</div>
+
+<script>
+
+async function loadDonations() {
+
+    const container = document.getElementById("donations");
+
+    try {
+
+        const response = await fetch("/donations");
+
+        if (!response.ok) {
+            container.innerHTML =
+                "<p>Unable to load donations.</p>";
+            return;
+        }
+
+        const donations = await response.json();
+
+        container.innerHTML = "";
+
+        if (donations.length === 0) {
+
+            container.innerHTML =
+                "<p class='empty'>No food donations available currently.</p>";
+
+            return;
+        }
+
+        donations.forEach(function(food) {
+
+            const card = document.createElement("div");
+            card.className = "donation-card";
+
+            const title = document.createElement("h3");
+            title.textContent = "🥗 " + food.food_name;
+
+            const quantity = document.createElement("p");
+            quantity.textContent = "Quantity: " + food.quantity;
+
+            const type = document.createElement("p");
+            type.textContent = "Food Type: " + food.food_type;
+
+            const location = document.createElement("p");
+            location.textContent = "Pickup Location: " + food.location;
+
+            const expiry = document.createElement("p");
+            expiry.textContent = "Expiry Date: " + food.expiry_date;
+
+            const button = document.createElement("button");
+            button.textContent = "Request Food";
+
+            button.onclick = function() {
+                requestFood(food.id, button);
+            };
+
+            card.appendChild(title);
+            card.appendChild(quantity);
+            card.appendChild(type);
+            card.appendChild(location);
+            card.appendChild(expiry);
+            card.appendChild(button);
+
+            container.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        container.innerHTML =
+            "<p>Error loading donations.</p>";
+
+    }
+}
+
+
+// Request Food Function
+
+async function requestFood(donationId, button) {
+
+    button.disabled = true;
+    button.textContent = "Requesting...";
+
+    try {
+
+        const response = await fetch("/request_food", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                donation_id: donationId
+            })
+
+        });
+
+        const result = await response.json();
+
+        document.getElementById("message").textContent =
+            result.message || result.error;
+
+        if (response.ok) {
+
+            button.textContent = "Requested";
+
+        } else {
+
+            button.disabled = false;
+            button.textContent = "Request Food";
+
+        }
+
+    } catch (error) {
+
+        document.getElementById("message").textContent =
+            "Something went wrong. Please try again.";
+
+        button.disabled = false;
+        button.textContent = "Request Food";
+
+    }
+
+}
+
+// Load donations when page opens
+loadDonations();
+
+</script>
+
+</body>
+</html>

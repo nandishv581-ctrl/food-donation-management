@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FoodShare - Food Donation Management System</title>
+
+    <!-- Linking External CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 85px;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f7faf7;
+            color: #333;
+        }
+
+        /* NAVIGATION BAR */
+
+        nav {
+            background: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 2px 10px #ddd;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        nav h2 {
+            color: #218838;
+            font-size: 27px;
+        }
+
+        nav .nav-links {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 22px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #333;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        nav a:hover {
+            color: #218838;
+        }
+
+        nav .register {
+            background: #218838;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+        }
+
+        nav .register:hover {
+            background: #155724;
+            color: white;
+        }
+
+        /* HOME SECTION */
+
+        #home {
+            min-height: 520px;
+            background: linear-gradient(120deg, #d4f5dc, #f7faf7);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 80px 10%;
+        }
+
+        #home h1 {
+            font-size: 46px;
+            color: #155724;
+            margin-bottom: 20px;
+        }
+
+        #home p {
+            font-size: 19px;
+            line-height: 1.8;
+            max-width: 750px;
+            margin-bottom: 25px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #218838;
+            color: white;
+            padding: 15px 28px;
+            text-decoration: none;
+            border-radius: 7px;
+            margin: 8px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background: #155724;
+            transform: translateY(-2px);
+        }
+
+        /* ABOUT SECTION */
+
+        #about {
+            min-height: 320px;
+            padding: 80px 10%;
+            text-align: center;
+            background: white;
+        }
+
+        #about h2,
+        #steps h2,
+        #contact h2 {
+            color: #218838;
+            font-size: 34px;
+            margin-bottom: 25px;
+        }
+
+        #about p {
+            max-width: 850px;
+            margin: auto;
+            font-size: 18px;
+            line-height: 1.9;
+        }
+
+        /* HOW IT WORKS SECTION */
+
+        #steps {
+            padding: 80px 8%;
+            text-align: center;
+            background: #edf7ef;
+        }
+
+        #steps .intro {
+            font-size: 18px;
+            margin-bottom: 35px;
+        }
+
+        .cards {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 25px;
+        }
+
+        .card {
+            background: white;
+            width: 270px;
+            padding: 35px 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 18px #ddd;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+        }
+
+        .card h3 {
+            color: #218838;
+            margin-bottom: 18px;
+            font-size: 21px;
+        }
+
+        .card p {
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        /* CONTACT SECTION */
+
+        #contact {
+            padding: 80px 10%;
+            text-align: center;
+            background: white;
+        }
+
+        #contact p {
+            font-size: 18px;
+            line-height: 1.9;
+        }
+        
+
+        /* FOOTER */
+
+        footer {
+            background: #155724;
+            color: white;
+            text-align: center;
+            padding: 30px;
+        }
+
+        footer p {
+            margin: 8px;
+        }
+
+        /* MOBILE RESPONSIVE */
+
+        @media (max-width: 700px) {
+
+            nav {
+                flex-direction: column;
+            }
+
+            nav .nav-links {
+                justify-content: center;
+                gap: 14px;
+            }
+
+            #home h1 {
+                font-size: 32px;
+            }
+
+            #home {
+                padding: 60px 5%;
+            }
+
+            .card {
+                width: 100%;
+                max-width: 330px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION BAR -->
+
+    <nav>
+
+        <h2>🥗 FoodShare</h2>
+
+        <div class="nav-links">
+
+            <a href="#home">Home</a>
+
+            <a href="#about">About Us</a>
+
+            <a href="#steps">How It Works</a>
+
+            <a href="#contact">Contact</a>
+
+            <a href="/login">Login</a>
+
+            <a href="/register" class="register">Register</a>
+
+        </div>
+
+    </nav>
+
+
+    <!-- HOME SECTION -->
+
+    <section id="home">
+
+        <h1>Share Food, Spread Happiness 🥗</h1>
+
+        <p>
+            Don't waste food. Share extra food with people
+            who need it. Together we can reduce food waste
+            and make our society a better place.
+        </p>
+
+        <div>
+
+            <a href="/register" class="btn">Get Started</a>
+
+            <a href="/login" class="btn">Login Now</a>
+
+        </div>
+
+    </section>
+
+
+    <!-- ABOUT US SECTION -->
+
+    <section id="about">
+
+        <h2>About Our System</h2>
+
+        <p>
+            Food Donation Management System is a platform
+            that connects food donors with NGOs and needy people.
+
+            Restaurants, hotels and individuals can donate
+            surplus food through our system.
+
+            NGOs can view available food donations and request
+            food for people who need it.
+
+            Our main aim is to reduce food wastage and ensure
+            surplus food reaches the right people.
+        </p>
+
+    </section>
+
+
+    <!-- HOW IT WORKS SECTION -->
+
+    <section id="steps">
+
+        <h2>How It Works</h2>
+
+        <p class="intro">
+            Three simple steps to make a difference.
+        </p>
+
+        <div class="cards">
+
+            <div class="card">
+
+                <h3>🥗 Donate Food</h3>
+
+                <p>
+                    Food donors register and share details
+                    of their available surplus food.
+                </p>
+
+            </div>
+
+
+            <div class="card">
+
+                <h3>🤝 Find Food</h3>
+
+                <p>
+                    NGOs log in and view available food
+                    donations in their area.
+                </p>
+
+            </div>
+
+
+            <div class="card">
+
+                <h3>🤝 Help People 🍲</h3>
+
+                <p>
+                    NGOs request food and help distribute
+                    it to people in need.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- CONTACT SECTION -->
+
+    <section id="contact">
+
+        <h2>Contact Us</h2>
+
+        <p>
+            Want to contribute towards reducing food waste?
+        </p>
+
+        <p>
+            Join FoodShare and become a part of this initiative.
+        </p>
+
+        <p>
+            Email: foodshare@example.com
+        </p>
+
+        <a href="/register" class="btn">Join FoodShare</a>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <p>Food Donation Management System © 2026</p>
+
+        <p>Share Food, Save Lives 🍱</p>
+
+    </footer>
+
+</body>
+
+</html>
